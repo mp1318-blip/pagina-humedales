@@ -35,7 +35,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} {INFO_COLECTIVO.nombre}. Todos los derechos reservados.
+       © 2026 {INFO_COLECTIVO.nombre}
       </div>
     </footer>
   );
