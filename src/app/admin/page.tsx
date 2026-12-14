@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAppData, Denuncia, Noticia } from "@/context/AppDataContext";
+import {
+  useAppData,
+  Denuncia,
+  Noticia,
+  Humedal,
+  Evento,
+  ParticipanteEvento,
+} from "@/context/AppDataContext";
 import { INTEGRANTES } from "@/data/colectivoData";
 
 export default function AdminDashboardPage() {
@@ -22,15 +29,19 @@ export default function AdminDashboardPage() {
     eliminarNoticia,
     humedales,
     agregarHumedal,
+    actualizarHumedal,
     eliminarHumedal,
     eventos,
     agregarEvento,
+    actualizarEvento,
     cambiarRepresentanteEvento,
     eliminarEvento,
+    actualizarEstadoNotificacionParticipante,
     opiniones,
     eliminarOpinion,
   } = useAppData();
 
+  // Estados Noticias
   const [editandoNoticia, setEditandoNoticia] = useState<Noticia | null>(null);
   const [notTitulo, setNotTitulo] = useState("");
   const [notCategoria, setNotCategoria] = useState("Comunicado");
@@ -39,6 +50,8 @@ export default function AdminDashboardPage() {
   const [notContenido, setNotContenido] = useState("");
   const [errorNoticia, setErrorNoticia] = useState("");
 
+  // Estados Humedales
+  const [editandoHumedal, setEditandoHumedal] = useState<Humedal | null>(null);
   const [humNombre, setHumNombre] = useState("");
   const [humUbicacion, setHumUbicacion] = useState("");
   const [humLat, setHumLat] = useState("");
@@ -48,7 +61,9 @@ export default function AdminDashboardPage() {
   const [humProteger, setHumProteger] = useState("");
   const [errorHumedal, setErrorHumedal] = useState("");
 
+  // Estados Eventos
   const opcionesRepresentantes = INTEGRANTES.map((i) => `${i.nombre} (${i.rol})`);
+  const [editandoEvento, setEditandoEvento] = useState<Evento | null>(null);
   const [evtTitulo, setEvtTitulo] = useState("");
   const [evtInicio, setEvtInicio] = useState("");
   const [evtFin, setEvtFin] = useState("");
@@ -92,6 +107,7 @@ export default function AdminDashboardPage() {
     reader.readAsDataURL(file);
   };
 
+  // --- Guardar / Editar Noticia ---
   const handleGuardarNoticia = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorNoticia("");
@@ -144,6 +160,7 @@ export default function AdminDashboardPage() {
     setErrorNoticia("");
   };
 
+  // --- Guardar / Editar Humedal ---
   const handleGuardarHumedal = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorHumedal("");
@@ -178,15 +195,29 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    agregarHumedal({
-      nombre: humNombre.trim(),
-      ubicacion: humUbicacion.trim(),
-      latitud: latNum.toString(),
-      longitud: lngNum.toString(),
-      imagen: humImagen,
-      descripcion: humDesc.trim(),
-      porqueProteger: humProteger.trim(),
-    });
+    if (editandoHumedal) {
+      actualizarHumedal({
+        ...editandoHumedal,
+        nombre: humNombre.trim(),
+        ubicacion: humUbicacion.trim(),
+        latitud: latNum.toString(),
+        longitud: lngNum.toString(),
+        imagen: humImagen,
+        descripcion: humDesc.trim(),
+        porqueProteger: humProteger.trim(),
+      });
+      setEditandoHumedal(null);
+    } else {
+      agregarHumedal({
+        nombre: humNombre.trim(),
+        ubicacion: humUbicacion.trim(),
+        latitud: latNum.toString(),
+        longitud: lngNum.toString(),
+        imagen: humImagen,
+        descripcion: humDesc.trim(),
+        porqueProteger: humProteger.trim(),
+      });
+    }
 
     setHumNombre("");
     setHumUbicacion("");
@@ -197,6 +228,19 @@ export default function AdminDashboardPage() {
     setHumProteger("");
   };
 
+  const cargarHumedalParaEditar = (h: Humedal) => {
+    setEditandoHumedal(h);
+    setHumNombre(h.nombre);
+    setHumUbicacion(h.ubicacion);
+    setHumLat(h.latitud);
+    setHumLng(h.longitud);
+    setHumImagen(h.imagen);
+    setHumDesc(h.descripcion);
+    setHumProteger(h.porqueProteger);
+    setErrorHumedal("");
+  };
+
+  // --- Guardar / Editar Evento ---
   const handleGuardarEvento = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorEvento("");
@@ -222,20 +266,44 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    agregarEvento({
-      titulo: evtTitulo.trim(),
-      fechaInicio: evtInicio,
-      fechaFin: evtFin,
-      ciudad: evtCiudad.trim(),
-      objetivo: evtObjetivo.trim(),
-      representanteColectivo: evtRepresentante,
-    });
+    if (editandoEvento) {
+      actualizarEvento({
+        id: editandoEvento.id,
+        titulo: evtTitulo.trim(),
+        fechaInicio: evtInicio,
+        fechaFin: evtFin,
+        ciudad: evtCiudad.trim(),
+        objetivo: evtObjetivo.trim(),
+        representanteColectivo: evtRepresentante,
+      });
+      setEditandoEvento(null);
+    } else {
+      agregarEvento({
+        titulo: evtTitulo.trim(),
+        fechaInicio: evtInicio,
+        fechaFin: evtFin,
+        ciudad: evtCiudad.trim(),
+        objetivo: evtObjetivo.trim(),
+        representanteColectivo: evtRepresentante,
+      });
+    }
 
     setEvtTitulo("");
     setEvtInicio("");
     setEvtFin("");
     setEvtCiudad("");
     setEvtObjetivo("");
+  };
+
+  const cargarEventoParaEditar = (ev: Evento) => {
+    setEditandoEvento(ev);
+    setEvtTitulo(ev.titulo);
+    setEvtInicio(ev.fechaInicio);
+    setEvtFin(ev.fechaFin);
+    setEvtCiudad(ev.ciudad);
+    setEvtObjetivo(ev.objetivo);
+    setEvtRepresentante(ev.representanteColectivo);
+    setErrorEvento("");
   };
 
   if (!autorizado) return null;
@@ -311,7 +379,7 @@ export default function AdminDashboardPage() {
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
           }`}
         >
-          Encuestas ({opiniones.length})
+          Calificaciones ({opiniones.length})
         </button>
       </div>
 
@@ -401,7 +469,7 @@ export default function AdminDashboardPage() {
 
             {errorNoticia && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                ⚠️ {errorNoticia}
+                {errorNoticia}
               </div>
             )}
 
@@ -530,7 +598,7 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {/* TAB 3: HUMEDALES */}
+      {/* TAB 3: HUMEDALES (Con Editar) */}
       {tab === "humedales" && (
         <section className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
           <form
@@ -538,11 +606,13 @@ export default function AdminDashboardPage() {
             noValidate
             className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 lg:col-span-5"
           >
-            <h2 className="text-lg font-bold text-slate-900">Registrar Nuevo Humedal</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              {editandoHumedal ? "Editar Humedal" : "Registrar Nuevo Humedal"}
+            </h2>
 
             {errorHumedal && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                ⚠️ {errorHumedal}
+                {errorHumedal}
               </div>
             )}
 
@@ -630,12 +700,33 @@ export default function AdminDashboardPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-[#4d7c0f] py-2.5 text-sm font-bold text-white hover:bg-[#3f6212]"
-            >
-              Agregar Humedal
-            </button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="submit"
+                className="flex-1 rounded-lg bg-[#4d7c0f] py-2.5 text-sm font-bold text-white hover:bg-[#3f6212]"
+              >
+                {editandoHumedal ? "Guardar Cambios" : "Agregar Humedal"}
+              </button>
+              {editandoHumedal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditandoHumedal(null);
+                    setHumNombre("");
+                    setHumUbicacion("");
+                    setHumLat("");
+                    setHumLng("");
+                    setHumImagen("");
+                    setHumDesc("");
+                    setHumProteger("");
+                    setErrorHumedal("");
+                  }}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold"
+                >
+                  Cancelar
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="space-y-4 lg:col-span-7">
@@ -653,25 +744,33 @@ export default function AdminDashboardPage() {
                   />
                   <div className="min-w-0">
                     <span className="text-xs font-bold text-emerald-700">
-                      {h.ubicacion} • 📍 {h.latitud}, {h.longitud}
+                      {h.ubicacion} • {h.latitud}, {h.longitud}
                     </span>
                     <h3 className="font-bold text-slate-900">{h.nombre}</h3>
                     <p className="mt-1 text-xs text-slate-600">{h.porqueProteger}</p>
                   </div>
                 </div>
-                <button
-                  onClick={() => eliminarHumedal(h.id)}
-                  className="w-full shrink-0 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:w-auto sm:py-1"
-                >
-                  Eliminar
-                </button>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    onClick={() => cargarHumedalParaEditar(h)}
+                    className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 sm:flex-initial sm:py-1"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    onClick={() => eliminarHumedal(h.id)}
+                    className="flex-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:flex-initial sm:py-1"
+                  >
+                    Eliminar
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* TAB 4: EVENTOS Y PARTICIPANTES */}
+      {/* TAB 4: EVENTOS (Con Editar y estado de notificación por correo) */}
       {tab === "eventos" && (
         <section className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
           <form
@@ -679,11 +778,13 @@ export default function AdminDashboardPage() {
             noValidate
             className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 lg:col-span-5"
           >
-            <h2 className="text-lg font-bold text-slate-900">Crear Nuevo Evento</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              {editandoEvento ? "Editar Evento" : "Crear Nuevo Evento"}
+            </h2>
 
             {errorEvento && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                ⚠️ {errorEvento}
+                {errorEvento}
               </div>
             )}
 
@@ -760,12 +861,31 @@ export default function AdminDashboardPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-[#4d7c0f] py-2.5 text-sm font-bold text-white hover:bg-[#3f6212]"
-            >
-              Guardar Evento
-            </button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="submit"
+                className="flex-1 rounded-lg bg-[#4d7c0f] py-2.5 text-sm font-bold text-white hover:bg-[#3f6212]"
+              >
+                {editandoEvento ? "Guardar Cambios" : "Guardar Evento"}
+              </button>
+              {editandoEvento && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditandoEvento(null);
+                    setEvtTitulo("");
+                    setEvtInicio("");
+                    setEvtFin("");
+                    setEvtCiudad("");
+                    setEvtObjetivo("");
+                    setErrorEvento("");
+                  }}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold"
+                >
+                  Cancelar
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="space-y-6 lg:col-span-7">
@@ -789,12 +909,20 @@ export default function AdminDashboardPage() {
                     <p className="mt-1 text-xs text-slate-600">{ev.objetivo}</p>
                   </div>
 
-                  <button
-                    onClick={() => eliminarEvento(ev.id)}
-                    className="w-full rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:w-auto sm:py-1"
-                  >
-                    Eliminar
-                  </button>
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      onClick={() => cargarEventoParaEditar(ev)}
+                      className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 sm:flex-initial sm:py-1"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      onClick={() => eliminarEvento(ev.id)}
+                      className="flex-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:flex-initial sm:py-1"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
                 </div>
 
                 <div>
@@ -830,28 +958,62 @@ export default function AdminDashboardPage() {
                     </p>
                   ) : (
                     <div className="mt-2 overflow-x-auto rounded-lg border border-slate-200">
-                      <table className="w-full min-w-[460px] text-left text-xs">
+                      <table className="w-full min-w-[600px] text-left text-xs">
                         <thead className="bg-slate-50 text-slate-600">
                           <tr>
                             <th className="px-3 py-2">Nombre y Apellido</th>
                             <th className="px-3 py-2">CI</th>
                             <th className="px-3 py-2">Teléfono</th>
                             <th className="px-3 py-2">Correo</th>
+                            <th className="px-3 py-2">Notificación Correo</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {ev.participantes.map((p) => (
-                            <tr key={p.id}>
-                              <td className="px-3 py-2 font-medium text-slate-900">
-                                {p.nombreApellido}
-                              </td>
-                              <td className="px-3 py-2">{p.ci}</td>
-                              <td className="px-3 py-2 font-medium text-emerald-700">
-                                {p.telefono}
-                              </td>
-                              <td className="px-3 py-2">{p.correo}</td>
-                            </tr>
-                          ))}
+                          {ev.participantes.map((p) => {
+                            const estado = p.estadoNotificacion || "Enviado";
+                            return (
+                              <tr key={p.id}>
+                                <td className="px-3 py-2 font-medium text-slate-900">
+                                  {p.nombreApellido}
+                                </td>
+                                <td className="px-3 py-2">{p.ci}</td>
+                                <td className="px-3 py-2 font-medium text-emerald-700">
+                                  {p.telefono}
+                                </td>
+                                <td className="px-3 py-2">{p.correo}</td>
+                                <td className="px-3 py-2">
+                                  <div className="flex flex-col gap-1">
+                                    <select
+                                      value={estado}
+                                      onChange={(e) =>
+                                        actualizarEstadoNotificacionParticipante(
+                                          ev.id,
+                                          p.id,
+                                          e.target.value as ParticipanteEvento["estadoNotificacion"]
+                                        )
+                                      }
+                                      className={`rounded-md border px-2 py-1 text-xs font-bold ${
+                                        estado === "Visto"
+                                          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                          : estado === "Entregado"
+                                          ? "border-sky-300 bg-sky-50 text-sky-800"
+                                          : "border-amber-300 bg-amber-50 text-amber-800"
+                                      }`}
+                                    >
+                                      <option value="Enviado">Enviado al correo</option>
+                                      <option value="Entregado">Le llegó (Entregado)</option>
+                                      <option value="Visto">Lo vio (Visto)</option>
+                                    </select>
+                                    {p.fechaVisto && estado === "Visto" && (
+                                      <span className="text-[11px] text-slate-500">
+                                        Visto: {p.fechaVisto}
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
@@ -863,7 +1025,7 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {/* TAB 5: ENCUESTAS Y OPINIONES */}
+      {/* TAB 5: CALIFICACIONES (1 AL 10) */}
       {tab === "opiniones" && (
         <section className="mt-6 space-y-4 sm:mt-8">
           {opiniones.length === 0 ? (
@@ -880,16 +1042,19 @@ export default function AdminDashboardPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-bold ${
-                        op.calificacion === "Muy bueno" || op.calificacion === "Bien"
+                        op.calificacion >= 8
                           ? "bg-emerald-100 text-emerald-800"
-                          : op.calificacion === "Regular"
+                          : op.calificacion >= 5
                           ? "bg-amber-100 text-amber-800"
                           : "bg-red-100 text-red-800"
                       }`}
                     >
-                      {op.calificacion}
+                      Puntuación: {op.calificacion} / 10
                     </span>
-                    <span className="text-xs text-slate-500">{op.fecha}</span>
+                    <span className="text-xs font-bold text-slate-900">
+                      {op.nombre} {op.apellido}
+                    </span>
+                    <span className="text-xs text-slate-500">• {op.fecha}</span>
                   </div>
                   <p className="text-sm text-slate-800">{op.comentario}</p>
                 </div>

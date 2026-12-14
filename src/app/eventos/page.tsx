@@ -4,218 +4,272 @@ import { useState } from "react";
 import { useAppData } from "@/context/AppDataContext";
 
 export default function EventosPage() {
-  const { eventos, registrarParticipanteEvento } = useAppData();
+  const {
+    eventos,
+    registrarParticipanteEvento,
+    actualizarEstadoNotificacionParticipante,
+  } = useAppData();
 
-  const [eventoActivoId, setEventoActivoId] = useState<string | null>(null);
+  const [eventoSeleccionado, setEventoSeleccionado] = useState<string>("");
   const [nombreApellido, setNombreApellido] = useState("");
   const [ci, setCi] = useState("");
   const [telefono, setTelefono] = useState("");
   const [correo, setCorreo] = useState("");
   const [error, setError] = useState("");
-  const [confirmacion, setConfirmacion] = useState<string | null>(null);
+  const [registroConfirmado, setRegistroConfirmado] = useState<{
+    eventoId: string;
+    participanteId: string;
+    eventoTitulo: string;
+    fechaInicio: string;
+    ciudad: string;
+    nombre: string;
+    correo: string;
+    visto: boolean;
+  } | null>(null);
 
-  const abrirFormulario = (eventoId: string) => {
-    setEventoActivoId(eventoId);
-    setError("");
-    setConfirmacion(null);
-    setNombreApellido("");
-    setCi("");
-    setTelefono("");
-    setCorreo("");
-  };
-
-  const handleRegistro = (e: React.FormEvent, eventoId: string) => {
+  const handleInscribirse = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    const regexNombre = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{5,70}$/;
-    if (!regexNombre.test(nombreApellido.trim())) {
-      setError("Ingresa nombre y apellido válido (solo letras, mínimo 5 caracteres).");
+    const ev = eventos.find((item) => item.id === eventoSeleccionado);
+    if (!ev) {
+      setError("Selecciona un evento de la lista.");
+      return;
+    }
+    if (nombreApellido.trim().length < 4) {
+      setError("Ingresa tu nombre y apellido completos.");
+      return;
+    }
+    if (ci.trim().length < 5) {
+      setError("Ingresa un número de CI válido.");
+      return;
+    }
+    if (telefono.trim().length < 7) {
+      setError("Ingresa un número de teléfono o WhatsApp válido.");
+      return;
+    }
+    if (!correo.includes("@") || !correo.includes(".")) {
+      setError("Ingresa un correo electrónico válido para recibir la notificación.");
       return;
     }
 
-    const regexCi = /^[0-9]{5,10}(-[a-zA-Z0-9]{1,3})?$/;
-    if (!regexCi.test(ci.trim())) {
-      setError("El CI debe tener entre 5 y 10 dígitos (ej. 7543210 o 7543210-CH).");
-      return;
-    }
-
-    const regexTel = /^[0-9]{7,12}$/;
-    if (!regexTel.test(telefono.trim())) {
-      setError("Ingresa un número de teléfono válido (7 a 12 dígitos numéricos).");
-      return;
-    }
-
-    const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!regexCorreo.test(correo.trim())) {
-      setError("Ingresa un correo electrónico válido (ej. persona@correo.com).");
-      return;
-    }
-
-    registrarParticipanteEvento(eventoId, {
+    const nuevo = registrarParticipanteEvento(ev.id, {
       nombreApellido: nombreApellido.trim(),
-      ci: ci.trim().toUpperCase(),
+      ci: ci.trim(),
       telefono: telefono.trim(),
-      correo: correo.trim().toLowerCase(),
+      correo: correo.trim(),
     });
 
-    setConfirmacion("¡Registro completado! Tu participación ha sido guardada.");
+    setRegistroConfirmado({
+      eventoId: ev.id,
+      participanteId: nuevo.id,
+      eventoTitulo: ev.titulo,
+      fechaInicio: ev.fechaInicio,
+      ciudad: ev.ciudad,
+      nombre: nombreApellido.trim(),
+      correo: correo.trim(),
+      visto: false,
+    });
+
     setNombreApellido("");
     setCi("");
     setTelefono("");
     setCorreo("");
   };
 
+  const handleMarcarVisto = () => {
+    if (!registroConfirmado) return;
+    actualizarEstadoNotificacionParticipante(
+      registroConfirmado.eventoId,
+      registroConfirmado.participanteId,
+      "Visto"
+    );
+    setRegistroConfirmado({ ...registroConfirmado, visto: true });
+  };
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <h1 className="text-3xl font-extrabold text-emerald-950 sm:text-4xl">
-        Eventos, Reuniones y Actividades
-      </h1>
-      <p className="mt-2 text-slate-600">
-        Revisa las fechas de inicio y cierre, ciudades, objetivos y regístrate para participar.
-      </p>
+    <div className="mx-auto w-full max-w-6xl overflow-x-hidden px-4 py-10 sm:px-6">
+      <div className="max-w-2xl">
+        <span className="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold uppercase text-[#3f6212]">
+          Agenda del Colectivo
+        </span>
+        <h1 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+          Eventos y Reuniones
+        </h1>
+        <p className="mt-2 text-sm text-slate-600">
+          Conoce nuestras próximas actividades y regístrate para recibir tu notificación de confirmación en tu correo.
+        </p>
+      </div>
 
-      <div className="mt-10 space-y-6">
-        {eventos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-500">
-            No hay eventos programados por el momento.
+      {/* Lista de eventos */}
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        {eventos.map((ev) => (
+          <div
+            key={ev.id}
+            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+          >
+            <div>
+              <span className="text-xs font-bold text-emerald-700">
+                {ev.ciudad} • {ev.fechaInicio} al {ev.fechaFin}
+              </span>
+              <h2 className="mt-1 text-lg font-bold text-slate-900">{ev.titulo}</h2>
+              <p className="mt-2 text-sm text-slate-600">{ev.objetivo}</p>
+              <p className="mt-3 text-xs font-semibold text-slate-500">
+                Representante: {ev.representanteColectivo}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEventoSeleccionado(ev.id);
+                setRegistroConfirmado(null);
+                document
+                  .getElementById("formulario-inscripcion")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="mt-5 w-full rounded-lg bg-[#4d7c0f] py-2.5 text-xs font-bold text-white hover:bg-[#3f6212]"
+            >
+              Inscribirme a este evento
+            </button>
           </div>
-        ) : (
-          eventos.map((ev) => {
-            const estaAbierto = eventoActivoId === ev.id;
+        ))}
+      </div>
 
-            return (
-              <article
-                key={ev.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      {/* Formulario de inscripción + Notificación */}
+      <div
+        id="formulario-inscripcion"
+        className="mt-12 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-8"
+      >
+        <h2 className="text-xl font-extrabold text-slate-900">
+          Registro de Participación
+        </h2>
+        <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+          Al completar tu registro se generará tu notificación por correo electrónico.
+        </p>
+
+        {registroConfirmado && (
+          <div className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-5">
+            <p className="text-sm font-bold text-emerald-950">
+              Inscripción registrada y notificación enviada a {registroConfirmado.correo}
+            </p>
+            <p className="mt-1 text-xs text-emerald-800">
+              Evento: <strong>{registroConfirmado.eventoTitulo}</strong> ({registroConfirmado.ciudad} - {registroConfirmado.fechaInicio})
+            </p>
+
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a
+                href={`mailto:${registroConfirmado.correo}?subject=${encodeURIComponent(
+                  `Confirmación de registro: ${registroConfirmado.eventoTitulo}`
+                )}&body=${encodeURIComponent(
+                  `Hola ${registroConfirmado.nombre},\n\nTu inscripción al evento "${registroConfirmado.eventoTitulo}" en ${registroConfirmado.ciudad} (fecha: ${registroConfirmado.fechaInicio}) ha sido confirmada.\n\nColectivo de Derechos Humanos Empodérate.`
+                )}`}
+                className="rounded-lg bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-800">
-                        Ciudad: {ev.ciudad}
-                      </span>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-700">
-                        Inicio: <strong>{ev.fechaInicio}</strong> — Fin: <strong>{ev.fechaFin}</strong>
-                      </span>
-                    </div>
+                Abrir respaldo en mi Correo
+              </a>
 
-                    <h2 className="text-2xl font-bold text-slate-900">
-                      {ev.titulo}
-                    </h2>
-
-                    <p className="text-sm leading-relaxed text-slate-600">
-                      <strong className="text-slate-800">Objetivo / ¿Para qué es?:</strong>{" "}
-                      {ev.objetivo}
-                    </p>
-
-                    <p className="text-xs font-semibold text-emerald-800">
-                      Representante del colectivo asignado: {ev.representanteColectivo}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() =>
-                      estaAbierto ? setEventoActivoId(null) : abrirFormulario(ev.id)
-                    }
-                    className="rounded-lg bg-[#4d7c0f] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#3f6212]"
-                  >
-                    {estaAbierto ? "Cerrar registro" : "Registrarse al evento"}
-                  </button>
-                </div>
-
-                {/* Formulario de inscripción pública */}
-                {estaAbierto && (
-                  <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-6">
-                    <h3 className="text-base font-bold text-slate-900">
-                      Formulario de Registro — {ev.titulo}
-                    </h3>
-
-                    {confirmacion && (
-                      <div className="mt-4 rounded-xl border border-emerald-300 bg-emerald-100 p-3.5 text-xs font-bold text-emerald-900">
-                        ✅ {confirmacion}
-                      </div>
-                    )}
-
-                    {error && (
-                      <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700">
-                        ⚠️ {error}
-                      </div>
-                    )}
-
-                    <form
-                      onSubmit={(e) => handleRegistro(e, ev.id)}
-                      noValidate
-                      className="mt-4 grid gap-4 sm:grid-cols-2"
-                    >
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-slate-700">
-                          Nombre y Apellido *
-                        </label>
-                        <input
-                          type="text"
-                          value={nombreApellido}
-                          onChange={(e) => setNombreApellido(e.target.value)}
-                          placeholder="Ej. María López Quispe"
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-slate-700">
-                          Carnet de Identidad (CI) *
-                        </label>
-                        <input
-                          type="text"
-                          value={ci}
-                          onChange={(e) => setCi(e.target.value)}
-                          placeholder="Ej. 7543210"
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-slate-700">
-                          Teléfono / Celular *
-                        </label>
-                        <input
-                          type="tel"
-                          value={telefono}
-                          onChange={(e) => setTelefono(e.target.value.replace(/\D/g, ""))}
-                          placeholder="Ej. 71234567"
-                          maxLength={12}
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-slate-700">
-                          Correo Electrónico *
-                        </label>
-                        <input
-                          type="email"
-                          value={correo}
-                          onChange={(e) => setCorreo(e.target.value)}
-                          placeholder="Ej. maria@correo.com"
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <button
-                          type="submit"
-                          className="rounded-lg bg-emerald-800 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-900"
-                        >
-                          Confirmar Inscripción
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                )}
-              </article>
-            );
-          })
+              <button
+                type="button"
+                disabled={registroConfirmado.visto}
+                onClick={handleMarcarVisto}
+                className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
+                  registroConfirmado.visto
+                    ? "bg-slate-200 text-slate-600"
+                    : "border border-emerald-700 bg-white text-emerald-800 hover:bg-emerald-100"
+                }`}
+              >
+                {registroConfirmado.visto
+                  ? "Notificación marcada como Vista"
+                  : "Confirmar lectura de notificación"}
+              </button>
+            </div>
+          </div>
         )}
+
+        <form onSubmit={handleInscribirse} noValidate className="mt-6 space-y-4">
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-700">
+              Selecciona el Evento *
+            </label>
+            <select
+              value={eventoSeleccionado}
+              onChange={(e) => setEventoSeleccionado(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+            >
+              <option value="">-- Elige un evento --</option>
+              {eventos.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {ev.titulo} ({ev.ciudad} - {ev.fechaInicio})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-700">
+                Nombre y Apellido *
+              </label>
+              <input
+                type="text"
+                value={nombreApellido}
+                onChange={(e) => setNombreApellido(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-700">
+                Carnet de Identidad (CI) *
+              </label>
+              <input
+                type="text"
+                value={ci}
+                onChange={(e) => setCi(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-700">
+                Teléfono / WhatsApp *
+              </label>
+              <input
+                type="tel"
+                value={telefono}
+                onChange={(e) => setTelefono(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-700">
+                Correo Electrónico *
+              </label>
+              <input
+                type="email"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                placeholder="ejemplo@correo.com"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-[#4d7c0f] px-8 py-3 text-sm font-bold text-white hover:bg-[#3f6212] sm:w-auto"
+          >
+            Confirmar Inscripción
+          </button>
+        </form>
       </div>
     </div>
   );

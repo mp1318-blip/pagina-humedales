@@ -43,6 +43,8 @@ export interface ParticipanteEvento {
   telefono: string;
   correo: string;
   fechaRegistro: string;
+  estadoNotificacion: "Enviado" | "Entregado" | "Visto";
+  fechaVisto?: string;
 }
 
 export interface Evento {
@@ -58,7 +60,9 @@ export interface Evento {
 
 export interface OpinionProyecto {
   id: string;
-  calificacion: "Muy bueno" | "Bien" | "Regular" | "Mal";
+  nombre: string;
+  apellido: string;
+  calificacion: number; // 1 al 10
   comentario: string;
   fecha: string;
 }
@@ -107,35 +111,58 @@ const EVENTOS_INICIALES: Evento[] = [
 ];
 
 interface AppDataContextType {
+  // Denuncias
   denuncias: Denuncia[];
   agregarDenuncia: (nueva: Omit<Denuncia, "id" | "codigo" | "fecha" | "estado">) => string;
   cambiarEstadoDenuncia: (id: string, estado: Denuncia["estado"]) => void;
   eliminarDenuncia: (id: string) => void;
 
+  // Humedales
   humedales: Humedal[];
   agregarHumedal: (nuevo: Omit<Humedal, "id">) => void;
+  actualizarHumedal: (humedal: Humedal) => void;
   eliminarHumedal: (id: string) => void;
 
+  // Noticias
   noticias: Noticia[];
   agregarNoticia: (nueva: Omit<Noticia, "id" | "fecha">) => void;
   actualizarNoticia: (noticia: Noticia) => void;
   eliminarNoticia: (id: string) => void;
 
+  // Eventos
   eventos: Evento[];
   agregarEvento: (nuevo: Omit<Evento, "id" | "participantes">) => void;
+  actualizarEvento: (evento: Omit<Evento, "participantes">) => void;
   cambiarRepresentanteEvento: (eventoId: string, representante: string) => void;
   eliminarEvento: (eventoId: string) => void;
   registrarParticipanteEvento: (
     eventoId: string,
-    participante: Omit<ParticipanteEvento, "id" | "fechaRegistro">
+    participante: Omit<ParticipanteEvento, "id" | "fechaRegistro" | "estadoNotificacion">
+  ) => ParticipanteEvento;
+  actualizarEstadoNotificacionParticipante: (
+    eventoId: string,
+    participanteId: string,
+    estado: ParticipanteEvento["estadoNotificacion"]
   ) => void;
 
+  // Opiniones / Encuesta (1 al 10)
   opiniones: OpinionProyecto[];
-  agregarOpinion: (nueva: Omit<OpinionProyecto, "id" | "fecha">) => void;
+  agregarOpinion: (nueva: Omit<OpinionProyecto, "id" | "fecha">) => {
+    ok: boolean;
+    error?: string;
+  };
   eliminarOpinion: (id: string) => void;
 }
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
+
+function normalizarTexto(texto: string) {
+  return texto
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [denuncias, setDenuncias] = useState<Denuncia[]>([]);
@@ -169,6 +196,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("empoderate_opiniones", JSON.stringify(opiniones));
   }, [denuncias, humedales, noticias, eventos, opiniones, cargado]);
 
+  // --- Denuncias ---
   const agregarDenuncia = (
     nueva: Omit<Denuncia, "id" | "codigo" | "fecha" | "estado">
   ) => {
@@ -200,14 +228,22 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setDenuncias((prev) => prev.filter((d) => d.id !== id));
   };
 
+  // --- Humedales ---
   const agregarHumedal = (nuevo: Omit<Humedal, "id">) => {
     setHumedales((prev) => [{ ...nuevo, id: crypto.randomUUID() }, ...prev]);
+  };
+
+  const actualizarHumedal = (actualizado: Humedal) => {
+    setHumedales((prev) =>
+      prev.map((h) => (h.id === actualizado.id ? actualizado : h))
+    );
   };
 
   const eliminarHumedal = (id: string) => {
     setHumedales((prev) => prev.filter((h) => h.id !== id));
   };
 
+  // --- Noticias ---
   const agregarNoticia = (nueva: Omit<Noticia, "id" | "fecha">) => {
     const registro: Noticia = {
       ...nueva,
@@ -231,6 +267,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setNoticias((prev) => prev.filter((n) => n.id !== id));
   };
 
+  // --- Eventos ---
   const agregarEvento = (nuevo: Omit<Evento, "id" | "participantes">) => {
     const registro: Evento = {
       ...nuevo,
@@ -238,6 +275,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       participantes: [],
     };
     setEventos((prev) => [registro, ...prev]);
+  };
+
+  const actualizarEvento = (actualizado: Omit<Evento, "participantes">) => {
+    setEventos((prev) =>
+      prev.map((ev) =>
+        ev.id === actualizado.id
+          ? { ...ev, ...actualizado }
+          : ev
+      )
+    );
   };
 
   const cambiarRepresentanteEvento = (eventoId: string, representante: string) => {
@@ -254,7 +301,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const registrarParticipanteEvento = (
     eventoId: string,
-    participante: Omit<ParticipanteEvento, "id" | "fechaRegistro">
+    participante: Omit<
+      ParticipanteEvento,
+      "id" | "fechaRegistro" | "estadoNotificacion"
+    >
   ) => {
     const nuevoParticipante: ParticipanteEvento = {
       ...participante,
@@ -263,7 +313,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
       }),
+      estadoNotificacion: "Enviado",
     };
 
     setEventos((prev) =>
@@ -273,11 +326,60 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           : ev
       )
     );
+
+    return nuevoParticipante;
   };
 
+  const actualizarEstadoNotificacionParticipante = (
+    eventoId: string,
+    participanteId: string,
+    estado: ParticipanteEvento["estadoNotificacion"]
+  ) => {
+    const ahora = new Date().toLocaleDateString("es-BO", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    setEventos((prev) =>
+      prev.map((ev) => {
+        if (ev.id !== eventoId) return ev;
+        return {
+          ...ev,
+          participantes: ev.participantes.map((p) =>
+            p.id === participanteId
+              ? {
+                  ...p,
+                  estadoNotificacion: estado,
+                  fechaVisto: estado === "Visto" ? ahora : p.fechaVisto,
+                }
+              : p
+          ),
+        };
+      })
+    );
+  };
+
+  // --- Opiniones / Encuesta (1 al 10, apellido único) ---
   const agregarOpinion = (nueva: Omit<OpinionProyecto, "id" | "fecha">) => {
+    const apellidoNorm = normalizarTexto(nueva.apellido);
+    const yaExiste = opiniones.some(
+      (op) => normalizarTexto(op.apellido || "") === apellidoNorm
+    );
+
+    if (yaExiste) {
+      return {
+        ok: false,
+        error: `Ya existe una calificación registrada con el apellido "${nueva.apellido.trim()}". No se permite repetir el mismo apellido.`,
+      };
+    }
+
     const registro: OpinionProyecto = {
       ...nueva,
+      nombre: nueva.nombre.trim(),
+      apellido: nueva.apellido.trim(),
       id: crypto.randomUUID(),
       fecha: new Date().toLocaleDateString("es-BO", {
         day: "2-digit",
@@ -288,6 +390,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       }),
     };
     setOpiniones((prev) => [registro, ...prev]);
+    return { ok: true };
   };
 
   const eliminarOpinion = (id: string) => {
@@ -303,6 +406,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         eliminarDenuncia,
         humedales,
         agregarHumedal,
+        actualizarHumedal,
         eliminarHumedal,
         noticias,
         agregarNoticia,
@@ -310,9 +414,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         eliminarNoticia,
         eventos,
         agregarEvento,
+        actualizarEvento,
         cambiarRepresentanteEvento,
         eliminarEvento,
         registrarParticipanteEvento,
+        actualizarEstadoNotificacionParticipante,
         opiniones,
         agregarOpinion,
         eliminarOpinion,
