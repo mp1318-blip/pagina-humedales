@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 // Reemplaza este número con el WhatsApp real del colectivo (591 + número de 8 dígitos sin espacios ni +)
-const WHATSAPP_NUMERO = "591 68626708";
+const WHATSAPP_NUMERO = "59170000000";
 const CORREO_COLECTIVO = "Empoderatecolectivo@gmail.com";
 
 export default function ContactoPage() {
