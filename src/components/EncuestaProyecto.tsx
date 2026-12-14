@@ -11,7 +11,7 @@ const OPCIONES: {
   { valor: "Muy bueno", etiqueta: "Muy bueno", icono: "🌟" },
   { valor: "Bien", etiqueta: "Bien", icono: "👍" },
   { valor: "Regular", etiqueta: "Regular", icono: "🤔" },
-  { valor: "Mal", etiqueta: "Mal / Cambiar algo", icono: "⚠️" },
+  { valor: "Mal", etiqueta: "Mal / Cambiar", icono: "⚠️" },
 ];
 
 export default function EncuestaProyecto() {
@@ -48,23 +48,23 @@ export default function EncuestaProyecto() {
   };
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
         <div className="text-center">
           <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold uppercase text-emerald-800">
             Encuesta del Proyecto
           </span>
-          <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
+          <h2 className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
             ¿Qué te pareció el proyecto?
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-xs text-slate-600 sm:text-sm">
             Elige una calificación y, si algo está mal o se puede cambiar, déjanos tu comentario.
           </p>
         </div>
 
         {enviado ? (
-          <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-            <p className="text-base font-bold text-emerald-900">
+          <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center sm:p-6">
+            <p className="text-sm font-bold text-emerald-900 sm:text-base">
               ¡Gracias por tu calificación y comentario!
             </p>
             <p className="mt-1 text-xs text-emerald-700">
@@ -73,7 +73,7 @@ export default function EncuestaProyecto() {
             <button
               type="button"
               onClick={() => setEnviado(false)}
-              className="mt-4 rounded-lg bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900"
+              className="mt-4 w-full rounded-lg bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-900 sm:w-auto"
             >
               Responder de nuevo
             </button>
@@ -82,11 +82,11 @@ export default function EncuestaProyecto() {
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
             {error && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center text-xs font-semibold text-red-700">
-                {error}
+                ⚠️ {error}
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
               {OPCIONES.map((op) => {
                 const seleccionado = calificacion === op.valor;
                 return (
@@ -94,14 +94,16 @@ export default function EncuestaProyecto() {
                     key={op.valor}
                     type="button"
                     onClick={() => setCalificacion(op.valor)}
-                    className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition ${
+                    className={`flex min-h-[78px] flex-col items-center justify-center rounded-xl border p-3 text-center transition sm:p-4 ${
                       seleccionado
                         ? "border-emerald-700 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-600/30"
                         : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 hover:bg-white"
                     }`}
                   >
-                    <span className="text-2xl">{op.icono}</span>
-                    <span className="mt-1.5 text-xs font-bold">{op.etiqueta}</span>
+                    <span className="text-xl sm:text-2xl">{op.icono}</span>
+                    <span className="mt-1.5 text-xs font-bold leading-tight">
+                      {op.etiqueta}
+                    </span>
                   </button>
                 );
               })}
@@ -123,7 +125,7 @@ export default function EncuestaProyecto() {
             <div className="text-center">
               <button
                 type="submit"
-                className="rounded-lg bg-[#4d7c0f] px-8 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#3f6212]"
+                className="w-full rounded-lg bg-[#4d7c0f] px-8 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#3f6212] sm:w-auto sm:py-2.5"
               >
                 Enviar Calificación
               </button>

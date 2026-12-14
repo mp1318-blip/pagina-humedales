@@ -31,16 +31,14 @@ export default function AdminDashboardPage() {
     eliminarOpinion,
   } = useAppData();
 
-  // Estados formulario Noticias
   const [editandoNoticia, setEditandoNoticia] = useState<Noticia | null>(null);
   const [notTitulo, setNotTitulo] = useState("");
   const [notCategoria, setNotCategoria] = useState("Comunicado");
-  const [notImagen, setNotImagen] = useState("/images/carrusel-1.jpg");
+  const [notImagen, setNotImagen] = useState("/imagenes/evento.jpg");
   const [notResumen, setNotResumen] = useState("");
   const [notContenido, setNotContenido] = useState("");
   const [errorNoticia, setErrorNoticia] = useState("");
 
-  // Estados formulario Humedales
   const [humNombre, setHumNombre] = useState("");
   const [humUbicacion, setHumUbicacion] = useState("");
   const [humLat, setHumLat] = useState("");
@@ -50,7 +48,6 @@ export default function AdminDashboardPage() {
   const [humProteger, setHumProteger] = useState("");
   const [errorHumedal, setErrorHumedal] = useState("");
 
-  // Estados formulario Eventos
   const opcionesRepresentantes = INTEGRANTES.map((i) => `${i.nombre} (${i.rol})`);
   const [evtTitulo, setEvtTitulo] = useState("");
   const [evtInicio, setEvtInicio] = useState("");
@@ -95,7 +92,6 @@ export default function AdminDashboardPage() {
     reader.readAsDataURL(file);
   };
 
-  // --- Guardar Noticia ---
   const handleGuardarNoticia = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorNoticia("");
@@ -118,7 +114,7 @@ export default function AdminDashboardPage() {
         ...editandoNoticia,
         titulo: notTitulo.trim(),
         categoria: notCategoria.trim() || "General",
-        imagen: notImagen || "/images/carrusel-1.jpg",
+        imagen: notImagen || "/imagenes/evento.jpg",
         resumen: notResumen.trim(),
         contenido: notContenido.trim(),
       });
@@ -127,7 +123,7 @@ export default function AdminDashboardPage() {
       agregarNoticia({
         titulo: notTitulo.trim(),
         categoria: notCategoria.trim() || "General",
-        imagen: notImagen || "/images/carrusel-1.jpg",
+        imagen: notImagen || "/imagenes/evento.jpg",
         resumen: notResumen.trim(),
         contenido: notContenido.trim(),
       });
@@ -135,7 +131,7 @@ export default function AdminDashboardPage() {
     setNotTitulo("");
     setNotResumen("");
     setNotContenido("");
-    setNotImagen("/imagenes/1.jpg");
+    setNotImagen("/imagenes/evento.jpg");
   };
 
   const cargarNoticiaParaEditar = (n: Noticia) => {
@@ -148,7 +144,6 @@ export default function AdminDashboardPage() {
     setErrorNoticia("");
   };
 
-  // --- Guardar Humedal ---
   const handleGuardarHumedal = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorHumedal("");
@@ -202,7 +197,6 @@ export default function AdminDashboardPage() {
     setHumProteger("");
   };
 
-  // --- Guardar Evento ---
   const handleGuardarEvento = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorEvento("");
@@ -247,31 +241,31 @@ export default function AdminDashboardPage() {
   if (!autorizado) return null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
       {/* Cabecera */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center">
         <div>
           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
             Modo Administrador
           </span>
-          <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
+          <h1 className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
             Panel de Control del Colectivo
           </h1>
         </div>
 
         <button
           onClick={cerrarSesion}
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
+          className="w-full rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100 sm:w-auto sm:py-2"
         >
           Cerrar Sesión
         </button>
       </div>
 
       {/* Pestañas */}
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+      <div className="mt-6 grid grid-cols-2 gap-2 border-b border-slate-200 pb-4 sm:flex sm:flex-wrap">
         <button
           onClick={() => setTab("denuncias")}
-          className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
+          className={`rounded-lg px-3 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
             tab === "denuncias"
               ? "bg-emerald-800 text-white"
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -281,7 +275,7 @@ export default function AdminDashboardPage() {
         </button>
         <button
           onClick={() => setTab("noticias")}
-          className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
+          className={`rounded-lg px-3 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
             tab === "noticias"
               ? "bg-emerald-800 text-white"
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -291,7 +285,7 @@ export default function AdminDashboardPage() {
         </button>
         <button
           onClick={() => setTab("humedales")}
-          className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
+          className={`rounded-lg px-3 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
             tab === "humedales"
               ? "bg-emerald-800 text-white"
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -301,7 +295,7 @@ export default function AdminDashboardPage() {
         </button>
         <button
           onClick={() => setTab("eventos")}
-          className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
+          className={`rounded-lg px-3 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
             tab === "eventos"
               ? "bg-emerald-800 text-white"
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -311,7 +305,7 @@ export default function AdminDashboardPage() {
         </button>
         <button
           onClick={() => setTab("opiniones")}
-          className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
+          className={`col-span-2 rounded-lg px-3 py-2 text-xs font-bold transition sm:col-span-1 sm:px-4 sm:text-sm ${
             tab === "opiniones"
               ? "bg-emerald-800 text-white"
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -323,7 +317,7 @@ export default function AdminDashboardPage() {
 
       {/* TAB 1: DENUNCIAS */}
       {tab === "denuncias" && (
-        <section className="mt-8 space-y-4">
+        <section className="mt-6 space-y-4 sm:mt-8">
           {denuncias.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
               No hay denuncias recibidas todavía.
@@ -332,11 +326,11 @@ export default function AdminDashboardPage() {
             denuncias.map((d) => (
               <div
                 key={d.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded bg-slate-900 px-2.5 py-0.5 text-xs font-bold text-white">
                         {d.codigo}
                       </span>
@@ -345,7 +339,7 @@ export default function AdminDashboardPage() {
                         {d.causa}
                       </span>
                     </div>
-                    <h3 className="mt-2 text-lg font-bold text-slate-900">
+                    <h3 className="mt-2 text-base font-bold text-slate-900 sm:text-lg">
                       Lugar: {d.lugar}
                     </h3>
                   </div>
@@ -356,7 +350,7 @@ export default function AdminDashboardPage() {
                       onChange={(e) =>
                         cambiarEstadoDenuncia(d.id, e.target.value as Denuncia["estado"])
                       }
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold"
+                      className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold sm:flex-initial"
                     >
                       <option value="Pendiente">Pendiente</option>
                       <option value="En revisión">En revisión</option>
@@ -371,7 +365,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-3">
+                <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3.5 text-xs sm:grid-cols-3 sm:p-4">
                   <div>
                     <span className="block font-bold uppercase text-slate-400">Denunciante</span>
                     <span className="text-sm font-semibold">{d.nombre}</span>
@@ -395,11 +389,11 @@ export default function AdminDashboardPage() {
 
       {/* TAB 2: NOTICIAS */}
       {tab === "noticias" && (
-        <section className="mt-8 grid gap-8 lg:grid-cols-12">
+        <section className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
           <form
             onSubmit={handleGuardarNoticia}
             noValidate
-            className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:col-span-5"
+            className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 lg:col-span-5"
           >
             <h2 className="text-lg font-bold text-slate-900">
               {editandoNoticia ? "Editar Noticia" : "Publicar Nueva Noticia"}
@@ -407,7 +401,7 @@ export default function AdminDashboardPage() {
 
             {errorNoticia && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                 {errorNoticia}
+                ⚠️ {errorNoticia}
               </div>
             )}
 
@@ -417,7 +411,7 @@ export default function AdminDashboardPage() {
                 type="text"
                 value={notTitulo}
                 onChange={(e) => setNotTitulo(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -427,7 +421,7 @@ export default function AdminDashboardPage() {
                 type="text"
                 value={notCategoria}
                 onChange={(e) => setNotCategoria(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -456,7 +450,7 @@ export default function AdminDashboardPage() {
                 rows={2}
                 value={notResumen}
                 onChange={(e) => setNotResumen(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -466,11 +460,11 @@ export default function AdminDashboardPage() {
                 rows={4}
                 value={notContenido}
                 onChange={(e) => setNotContenido(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 type="submit"
                 className="flex-1 rounded-lg bg-[#4d7c0f] py-2.5 text-sm font-bold text-white hover:bg-[#3f6212]"
@@ -500,15 +494,15 @@ export default function AdminDashboardPage() {
             {noticias.map((n) => (
               <div
                 key={n.id}
-                className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-start"
               >
                 <div className="flex gap-3">
                   <img
-                    src={n.imagen || "/images/carrusel-1.jpg"}
+                    src={n.imagen || "/imagenes/evento.jpg"}
                     alt={n.titulo}
                     className="h-16 w-16 shrink-0 rounded-lg object-cover"
                   />
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-bold text-emerald-700">
                       {n.fecha} • {n.categoria}
                     </span>
@@ -519,13 +513,13 @@ export default function AdminDashboardPage() {
                 <div className="flex shrink-0 gap-2">
                   <button
                     onClick={() => cargarNoticiaParaEditar(n)}
-                    className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold hover:bg-slate-50"
+                    className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 sm:flex-initial sm:py-1"
                   >
                     Editar
                   </button>
                   <button
                     onClick={() => eliminarNoticia(n.id)}
-                    className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    className="flex-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:flex-initial sm:py-1"
                   >
                     Eliminar
                   </button>
@@ -538,17 +532,17 @@ export default function AdminDashboardPage() {
 
       {/* TAB 3: HUMEDALES */}
       {tab === "humedales" && (
-        <section className="mt-8 grid gap-8 lg:grid-cols-12">
+        <section className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
           <form
             onSubmit={handleGuardarHumedal}
             noValidate
-            className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:col-span-5"
+            className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 lg:col-span-5"
           >
             <h2 className="text-lg font-bold text-slate-900">Registrar Nuevo Humedal</h2>
 
             {errorHumedal && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                 {errorHumedal}
+                ⚠️ {errorHumedal}
               </div>
             )}
 
@@ -559,7 +553,7 @@ export default function AdminDashboardPage() {
                 value={humNombre}
                 onChange={(e) => setHumNombre(e.target.value)}
                 placeholder="Ej. Laguna Alalay"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -570,11 +564,11 @@ export default function AdminDashboardPage() {
                 value={humUbicacion}
                 onChange={(e) => setHumUbicacion(e.target.value)}
                 placeholder="Ej. Sucre"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-600">Latitud (-90 a 90) *</label>
                 <input
@@ -582,7 +576,7 @@ export default function AdminDashboardPage() {
                   placeholder="-19.0333"
                   value={humLat}
                   onChange={(e) => setHumLat(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -592,7 +586,7 @@ export default function AdminDashboardPage() {
                   placeholder="-65.2627"
                   value={humLng}
                   onChange={(e) => setHumLng(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -622,7 +616,7 @@ export default function AdminDashboardPage() {
                 rows={3}
                 value={humDesc}
                 onChange={(e) => setHumDesc(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -632,7 +626,7 @@ export default function AdminDashboardPage() {
                 rows={3}
                 value={humProteger}
                 onChange={(e) => setHumProteger(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -649,15 +643,15 @@ export default function AdminDashboardPage() {
             {humedales.map((h) => (
               <div
                 key={h.id}
-                className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-start"
               >
                 <div className="flex gap-3">
                   <img
-                    src={h.imagen || "/images/carrusel-1.jpg"}
+                    src={h.imagen || "/imagenes/1.jpg"}
                     alt={h.nombre}
                     className="h-16 w-16 shrink-0 rounded-lg object-cover"
                   />
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-bold text-emerald-700">
                       {h.ubicacion} • 📍 {h.latitud}, {h.longitud}
                     </span>
@@ -667,7 +661,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <button
                   onClick={() => eliminarHumedal(h.id)}
-                  className="shrink-0 rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                  className="w-full shrink-0 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:w-auto sm:py-1"
                 >
                   Eliminar
                 </button>
@@ -679,17 +673,17 @@ export default function AdminDashboardPage() {
 
       {/* TAB 4: EVENTOS Y PARTICIPANTES */}
       {tab === "eventos" && (
-        <section className="mt-8 grid gap-8 lg:grid-cols-12">
+        <section className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
           <form
             onSubmit={handleGuardarEvento}
             noValidate
-            className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:col-span-5"
+            className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 lg:col-span-5"
           >
             <h2 className="text-lg font-bold text-slate-900">Crear Nuevo Evento</h2>
 
             {errorEvento && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                 {errorEvento}
+                ⚠️ {errorEvento}
               </div>
             )}
 
@@ -700,18 +694,18 @@ export default function AdminDashboardPage() {
                 value={evtTitulo}
                 onChange={(e) => setEvtTitulo(e.target.value)}
                 placeholder="Ej. Taller de Defensa del Agua"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-600">Fecha Inicio *</label>
                 <input
                   type="date"
                   value={evtInicio}
                   onChange={(e) => setEvtInicio(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -720,7 +714,7 @@ export default function AdminDashboardPage() {
                   type="date"
                   value={evtFin}
                   onChange={(e) => setEvtFin(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -732,7 +726,7 @@ export default function AdminDashboardPage() {
                 value={evtCiudad}
                 onChange={(e) => setEvtCiudad(e.target.value)}
                 placeholder="Ej. Sucre"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -743,7 +737,7 @@ export default function AdminDashboardPage() {
               <select
                 value={evtRepresentante}
                 onChange={(e) => setEvtRepresentante(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               >
                 {opcionesRepresentantes.map((rep) => (
                   <option key={rep} value={rep}>
@@ -762,7 +756,7 @@ export default function AdminDashboardPage() {
                 value={evtObjetivo}
                 onChange={(e) => setEvtObjetivo(e.target.value)}
                 placeholder="Describe el propósito de la reunión o actividad..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -782,20 +776,22 @@ export default function AdminDashboardPage() {
             {eventos.map((ev) => (
               <div
                 key={ev.id}
-                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start">
                   <div>
                     <span className="text-xs font-bold text-emerald-700">
                       {ev.ciudad} • {ev.fechaInicio} al {ev.fechaFin}
                     </span>
-                    <h3 className="text-lg font-bold text-slate-900">{ev.titulo}</h3>
+                    <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+                      {ev.titulo}
+                    </h3>
                     <p className="mt-1 text-xs text-slate-600">{ev.objetivo}</p>
                   </div>
 
                   <button
                     onClick={() => eliminarEvento(ev.id)}
-                    className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    className="w-full rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:w-auto sm:py-1"
                   >
                     Eliminar
                   </button>
@@ -808,7 +804,7 @@ export default function AdminDashboardPage() {
                   <select
                     value={ev.representanteColectivo}
                     onChange={(e) => cambiarRepresentanteEvento(ev.id, e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold sm:py-1.5"
                   >
                     {opcionesRepresentantes.map((rep) => (
                       <option key={rep} value={rep}>
@@ -834,7 +830,7 @@ export default function AdminDashboardPage() {
                     </p>
                   ) : (
                     <div className="mt-2 overflow-x-auto rounded-lg border border-slate-200">
-                      <table className="w-full text-left text-xs">
+                      <table className="w-full min-w-[460px] text-left text-xs">
                         <thead className="bg-slate-50 text-slate-600">
                           <tr>
                             <th className="px-3 py-2">Nombre y Apellido</th>
@@ -869,7 +865,7 @@ export default function AdminDashboardPage() {
 
       {/* TAB 5: ENCUESTAS Y OPINIONES */}
       {tab === "opiniones" && (
-        <section className="mt-8 space-y-4">
+        <section className="mt-6 space-y-4 sm:mt-8">
           {opiniones.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
               Aún no hay calificaciones ni comentarios enviados.
@@ -878,10 +874,10 @@ export default function AdminDashboardPage() {
             opiniones.map((op) => (
               <div
                 key={op.id}
-                className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-start sm:p-5"
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-bold ${
                         op.calificacion === "Muy bueno" || op.calificacion === "Bien"
@@ -900,7 +896,7 @@ export default function AdminDashboardPage() {
 
                 <button
                   onClick={() => eliminarOpinion(op.id)}
-                  className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                  className="w-full rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:w-auto sm:py-1"
                 >
                   Eliminar
                 </button>

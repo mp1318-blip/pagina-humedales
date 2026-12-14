@@ -1,4 +1,5 @@
 "use client";
+
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 export interface Denuncia {
@@ -83,7 +84,7 @@ const NOTICIAS_INICIALES: Noticia[] = [
     titulo: "Iniciamos el monitoreo participativo de humedales 2026",
     categoria: "Monitoreo Ambiental",
     fecha: "06/12/2026",
-    imagen: "/imagenes/1.jpg",
+    imagen: "/imagenes/evento.jpg",
     resumen:
       "El colectivo junto a voluntarios locales comienza el levantamiento de coordenadas y estado ecológico de nuestros cuerpos de agua.",
     contenido:
@@ -110,9 +111,11 @@ interface AppDataContextType {
   agregarDenuncia: (nueva: Omit<Denuncia, "id" | "codigo" | "fecha" | "estado">) => string;
   cambiarEstadoDenuncia: (id: string, estado: Denuncia["estado"]) => void;
   eliminarDenuncia: (id: string) => void;
+
   humedales: Humedal[];
   agregarHumedal: (nuevo: Omit<Humedal, "id">) => void;
   eliminarHumedal: (id: string) => void;
+
   noticias: Noticia[];
   agregarNoticia: (nueva: Omit<Noticia, "id" | "fecha">) => void;
   actualizarNoticia: (noticia: Noticia) => void;
