@@ -82,7 +82,7 @@ export default function EncuestaProyecto() {
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
             {error && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center text-xs font-semibold text-red-700">
-                ⚠️ {error}
+                {error}
               </div>
             )}
 

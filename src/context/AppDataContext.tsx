@@ -69,7 +69,7 @@ const HUMEDALES_INICIALES: Humedal[] = [
     ubicacion: "Zona Altiplánica",
     latitud: "-19.0333",
     longitud: "-65.2627",
-    imagen: "/images/carrusel-1.jpg",
+    imagen: "/imagenes/1.jpg",
     descripcion:
       "Ecosistema acuático de altura que alberga aves migratorias, flamencos andinos y bofedales esenciales para el ciclo hídrico.",
     porqueProteger:
@@ -83,7 +83,7 @@ const NOTICIAS_INICIALES: Noticia[] = [
     titulo: "Iniciamos el monitoreo participativo de humedales 2026",
     categoria: "Monitoreo Ambiental",
     fecha: "06/12/2026",
-    imagen: "/images/carrusel-1.jpg",
+    imagen: "/imagenes/1.jpg",
     resumen:
       "El colectivo junto a voluntarios locales comienza el levantamiento de coordenadas y estado ecológico de nuestros cuerpos de agua.",
     contenido:

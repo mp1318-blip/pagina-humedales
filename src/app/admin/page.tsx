@@ -135,7 +135,7 @@ export default function AdminDashboardPage() {
     setNotTitulo("");
     setNotResumen("");
     setNotContenido("");
-    setNotImagen("/images/carrusel-1.jpg");
+    setNotImagen("/imagenes/1.jpg");
   };
 
   const cargarNoticiaParaEditar = (n: Noticia) => {
@@ -407,7 +407,7 @@ export default function AdminDashboardPage() {
 
             {errorNoticia && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                ⚠️ {errorNoticia}
+                 {errorNoticia}
               </div>
             )}
 
@@ -548,7 +548,7 @@ export default function AdminDashboardPage() {
 
             {errorHumedal && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                ⚠️ {errorHumedal}
+                 {errorHumedal}
               </div>
             )}
 
@@ -689,7 +689,7 @@ export default function AdminDashboardPage() {
 
             {errorEvento && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                ⚠️ {errorEvento}
+                 {errorEvento}
               </div>
             )}
 
