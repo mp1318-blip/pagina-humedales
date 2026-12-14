@@ -8,10 +8,10 @@ const OPCIONES: {
   etiqueta: string;
   icono: string;
 }[] = [
-  { valor: "Muy bueno", etiqueta: "Muy bueno" },
-  { valor: "Bien", etiqueta: "Bien" },
-  { valor: "Regular", etiqueta: "Regular" },
-  { valor: "Mal", etiqueta: "Mal / Mejorar" },
+  { valor: "Muy bueno", etiqueta: "Muy bueno", icono: "🌟" },
+  { valor: "Bien", etiqueta: "Bien", icono: "👍" },
+  { valor: "Regular", etiqueta: "Regular", icono: "🤔" },
+  { valor: "Mal", etiqueta: "Mal / Cambiar algo", icono: "⚠️" },
 ];
 
 export default function EncuestaProyecto() {
@@ -28,12 +28,12 @@ export default function EncuestaProyecto() {
     setError("");
 
     if (!calificacion) {
-      setError("Por favor selecciona una calificación antes de enviar.");
+      setError("Selecciona qué te pareció el proyecto antes de enviar.");
       return;
     }
 
     if (comentario.trim().length > 0 && comentario.trim().length < 4) {
-      setError("Si escribes un comentario, ingresa al menos 4 caracteres.");
+      setError("Si escribes un comentario, usa al menos 4 caracteres.");
       return;
     }
 
@@ -52,13 +52,13 @@ export default function EncuestaProyecto() {
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="text-center">
           <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold uppercase text-emerald-800">
-            Tu opinión importa
+            Encuesta del Proyecto
           </span>
           <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-            ¿Qué te pareció la plataforma del proyecto?
+            ¿Qué te pareció el proyecto?
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Califica tu experiencia y cuéntanos si algo está mal o qué podríamos mejorar.
+            Elige una calificación y, si algo está mal o se puede cambiar, déjanos tu comentario.
           </p>
         </div>
 
@@ -68,14 +68,14 @@ export default function EncuestaProyecto() {
               ¡Gracias por tu calificación y comentario!
             </p>
             <p className="mt-1 text-xs text-emerald-700">
-              Tu respuesta ayuda al colectivo a seguir mejorando la página.
+              Tu respuesta quedó registrada para revisión del equipo.
             </p>
             <button
               type="button"
               onClick={() => setEnviado(false)}
               className="mt-4 rounded-lg bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900"
             >
-              Enviar otra opinión
+              Responder de nuevo
             </button>
           </div>
         ) : (
@@ -86,7 +86,6 @@ export default function EncuestaProyecto() {
               </div>
             )}
 
-            {/* Opciones de calificación */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {OPCIONES.map((op) => {
                 const seleccionado = calificacion === op.valor;
@@ -108,16 +107,15 @@ export default function EncuestaProyecto() {
               })}
             </div>
 
-            {/* Cuadro de comentario / qué cambiar */}
             <div>
               <label className="block text-xs font-bold uppercase text-slate-700">
-                Comentario o sugerencia de cambio (Opcional)
+                Comentario o qué se puede cambiar (Opcional)
               </label>
               <textarea
                 rows={3}
                 value={comentario}
                 onChange={(e) => setComentario(e.target.value)}
-                placeholder="Ej. Me gustó el diseño, pero sugiero añadir más información sobre..."
+                placeholder="Escribe aquí tu comentario, crítica o sugerencia de cambio..."
                 className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none"
               />
             </div>
