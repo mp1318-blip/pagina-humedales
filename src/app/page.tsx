@@ -1,46 +1,175 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import ImageCarousel from "@/components/ImageCarousel";
+import EncuestaProyecto from "@/components/EncuestaProyecto";
 
-export default function Home() {
+const SLIDES = [
+  {
+    src: "/images/carrusel-1.jpg",
+    alt: "Vista panorámica de humedal altoandino y aves",
+    titulo: "Colectivo de Derechos Humanos Empoderate",
+    subtitulo: "Protegiendo los humedales, comunidades y la defensa del agua.",
+  },
+  {
+    src: "/images/carrusel-2.jpg",
+    alt: "Espejo de agua y vegetación ribereña en humedal",
+    subtitulo: "Monitoreo comunitario y defensa socioambiental del territorio.",
+  },
+  {
+    src: "/images/carrusel-3.jpg",
+    alt: "Conservación de ecosistemas acuáticos y biodiversidad",
+    subtitulo: "Transparencia, participación ciudadana y justicia ecológica.",
+  },
+];
+
+export default function HomePage() {
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % SLIDES.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, []);
+
+  const prevSlide = () => {
+    setCurrent((prev) => (prev === 0 ? SLIDES.length - 1 : prev - 1));
+  };
+
+  const nextSlide = () => {
+    setCurrent((prev) => (prev + 1) % SLIDES.length);
+  };
+
   return (
-    <div className="bg-white text-slate-800">
-      {/* Carrusel principal estilo referencia */}
-      <ImageCarousel />
+    <div className="w-full">
+      {/* Carrusel principal con borde inferior ondulado estilo referencia */}
+      <section className="relative h-[460px] w-full overflow-hidden bg-slate-900 sm:h-[540px]">
+        {SLIDES.map((slide, index) => (
+          <div
+            key={slide.src}
+            className={`absolute inset-0 transition-opacity duration-700 ${
+              index === current ? "opacity-100 z-10" : "opacity-0 z-0"
+            }`}
+          >
+            <img
+              src={slide.src}
+              alt={slide.alt}
+              className="h-full w-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/45 to-black/65" />
 
-      {/* Accesos rápidos sobre fondo claro */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+            <div className="relative z-20 mx-auto flex h-full max-w-5xl flex-col items-center justify-center px-6 text-center text-white">
+              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full border-2 border-white/80 bg-white/95 p-2 shadow-lg">
+                <img
+                  src="/images/logo.png"
+                  alt="Logo Colectivo"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
+              <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight drop-shadow-md sm:text-5xl">
+                {slide.titulo}
+              </h1>
+              <p className="mt-3 max-w-2xl text-base text-slate-100 drop-shadow sm:text-lg">
+                {slide.subtitulo}
+              </p>
+            </div>
+          </div>
+        ))}
+
+        {/* Flechas izquierda / derecha */}
+        <button
+          onClick={prevSlide}
+          aria-label="Imagen anterior"
+          className="absolute left-4 top-1/2 z-30 -translate-y-1/2 rounded-full bg-black/40 p-2.5 text-white backdrop-blur-xs transition hover:bg-black/65"
+        >
+          ‹
+        </button>
+        <button
+          onClick={nextSlide}
+          aria-label="Siguiente imagen"
+          className="absolute right-4 top-1/2 z-30 -translate-y-1/2 rounded-full bg-black/40 p-2.5 text-white backdrop-blur-xs transition hover:bg-black/65"
+        >
+          ›
+        </button>
+
+        {/* Indicadores de puntos */}
+        <div className="absolute bottom-14 left-1/2 z-30 flex -translate-x-1/2 gap-2">
+          {SLIDES.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrent(idx)}
+              aria-label={`Ir a diapositiva ${idx + 1}`}
+              className={`h-2.5 rounded-full transition-all ${
+                idx === current ? "w-7 bg-white" : "w-2.5 bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Ondulación inferior blanca */}
+        <svg
+          viewBox="0 0 1440 90"
+          className="pointer-events-none absolute -bottom-1 left-0 z-20 h-14 w-full fill-white sm:h-20"
+          preserveAspectRatio="none"
+        >
+          <path d="M0,32 C360,95 1080,-10 1440,55 L1440,90 L0,90 Z" />
+        </svg>
+      </section>
+
+      {/* Accesos rápidos principales */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="grid gap-6 md:grid-cols-3">
           <Link
             href="/humedales"
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-600 hover:shadow-md"
+            className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-600/40 hover:shadow-md"
           >
-            <h2 className="text-lg font-bold text-slate-900">Humedales y Coordenadas</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Ubicación geográfica, imágenes y motivos por los que cada humedal debe ser protegido.
+            <span className="inline-block rounded-lg bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+              Territorio y Agua
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-emerald-800">
+              Humedales y Coordenadas
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Conoce los humedales registrados, su ubicación exacta, por qué deben protegerse y cómo ubicarlos en el mapa.
             </p>
           </Link>
 
           <Link
             href="/eventos"
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-600 hover:shadow-md"
+            className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-600/40 hover:shadow-md"
           >
-            <h2 className="text-lg font-bold text-slate-900">Eventos y Reuniones</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Fechas de inicio y cierre, ciudades, objetivos y registro para participantes.
+            <span className="inline-block rounded-lg bg-lime-50 px-3 py-1 text-xs font-bold text-[#3f6212]">
+              Participación Ciudadana
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-[#3f6212]">
+              Eventos y Reuniones
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Revisa fechas, ciudades, objetivos de cada actividad, qué integrante asistirá y regístrate para participar.
             </p>
           </Link>
 
           <Link
             href="/noticias"
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-600 hover:shadow-md"
+            className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-600/40 hover:shadow-md"
           >
-            <h2 className="text-lg font-bold text-slate-900">Noticias y Comunicados</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Novedades, reportes ambientales y actividades recientes del colectivo.
+            <span className="inline-block rounded-lg bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800">
+              Actualidad
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-sky-800">
+              Noticias y Comunicados
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Mantente informado sobre pronunciamientos, acciones legales, monitoreos y novedades del colectivo.
             </p>
           </Link>
         </div>
       </section>
+
+      {/* Encuesta de calificación y comentarios */}
+      <EncuestaProyecto />
     </div>
   );
 }
