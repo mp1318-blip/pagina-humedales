@@ -25,24 +25,6 @@ const SLIDES = [
   },
 ];
 
-const MIEMBROS = [
-  {
-    src: "/imagenes/1-2.jpg",
-    nombre: "Miembro 1",
-    rol: "Defensa Territorial y Humedales",
-  },
-  {
-    src: "/imagenes/2-2.jpg",
-    nombre: "Miembro 2",
-    rol: "Monitoreo Comunitario",
-  },
-  {
-    src: "/imagenes/3-3.jpg",
-    nombre: "Miembro 3",
-    rol: "Acompañamiento Legal y Social",
-  },
-];
-
 export default function HomePage() {
   const [current, setCurrent] = useState(0);
 
@@ -185,37 +167,6 @@ export default function HomePage() {
               Mantente informado sobre pronunciamientos, acciones legales, monitoreos y novedades del colectivo.
             </p>
           </Link>
-        </div>
-      </section>
-
-      {/* Miembros del Colectivo */}
-      <section className="mx-auto max-w-6xl px-4 pb-6 sm:px-6 sm:pb-8">
-        <div className="mb-6 text-center">
-          <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase text-slate-700">
-            Equipo
-          </span>
-          <h2 className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
-            Miembros del Colectivo
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
-          {MIEMBROS.map((m) => (
-            <div
-              key={m.src}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
-            >
-              <img
-                src={m.src}
-                alt={m.nombre}
-                className="h-56 w-full object-cover object-center sm:h-64"
-              />
-              <div className="p-4 text-center">
-                <h3 className="text-base font-bold text-slate-900">{m.nombre}</h3>
-                <p className="mt-1 text-xs text-slate-600">{m.rol}</p>
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 
