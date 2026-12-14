@@ -6,18 +6,18 @@ import EncuestaProyecto from "@/components/EncuestaProyecto";
 
 const SLIDES = [
   {
-    src: "/images/carrusel-1.jpg",
+    src: "/imagenes/1.jpg",
     alt: "Vista panorámica de humedal altoandino y aves",
     titulo: "Colectivo de Derechos Humanos Empoderate",
     subtitulo: "Protegiendo los humedales, comunidades y la defensa del agua.",
   },
   {
-    src: "/images/carrusel-2.jpg",
+    src: "/imagenes/2.jpg",
     alt: "Espejo de agua y vegetación ribereña en humedal",
     subtitulo: "Monitoreo comunitario y defensa socioambiental del territorio.",
   },
   {
-    src: "/images/carrusel-3.jpg",
+    src: "/imagenes/3.jpg",
     alt: "Conservación de ecosistemas acuáticos y biodiversidad",
     subtitulo: "Transparencia, participación ciudadana y justicia ecológica.",
   },
